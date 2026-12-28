@@ -1,0 +1,103 @@
+[sel]
+about = "select"
+text = '''
+SELECT ${1:*}
+FROM ${2:table}
+WHERE $0;'''
+
+[ins]
+about = "insert"
+text = '''
+INSERT INTO ${1:table} (${2:columns})
+VALUES ($0);'''
+
+[upd]
+about = "update"
+text = '''
+UPDATE ${1:table}
+SET ${2:column} = $3
+WHERE $0;'''
+
+[del]
+about = "delete"
+text = '''
+DELETE FROM ${1:table}
+WHERE $0;'''
+
+[join]
+about = "join"
+text = '''
+JOIN ${1:table} ON ${1:table}.${2:id} = $0'''
+
+[left]
+about = "left join"
+text = '''
+LEFT JOIN ${1:table} ON ${1:table}.${2:id} = $0'''
+
+[cte]
+about = "with a query in front"
+text = '''
+WITH ${1:name} AS (
+    $2
+)
+SELECT *
+FROM ${1:name}$0;'''
+
+[case]
+about = "case"
+text = '''
+CASE
+    WHEN $1 THEN $2
+    ELSE $0
+END'''
+
+[over]
+about = "window function"
+text = '''
+OVER (PARTITION BY ${1:column} ORDER BY $0)'''
+
+[table]
+about = "new table"
+text = '''
+CREATE TABLE ${1:name} (
+    id ${2:bigint} PRIMARY KEY,
+    $0
+);'''
+
+[col]
+about = "new column"
+text = '''
+ALTER TABLE ${1:table} ADD COLUMN ${2:name} ${3:text}$0;'''
+
+[idx]
+about = "new index"
+text = '''
+CREATE INDEX ${1:name} ON ${2:table} (${3:column})$0;'''
+
+[view]
+about = "new view"
+text = '''
+CREATE VIEW ${1:name} AS
+SELECT $0;'''
+
+[fk]
+about = "foreign key"
+text = '''
+FOREIGN KEY (${1:column}) REFERENCES ${2:table} (${3:id})$0'''
+
+[ups]
+about = "insert or update, in Postgres and SQLite"
+text = '''
+INSERT INTO ${1:table} (${2:columns})
+VALUES ($3)
+ON CONFLICT (${4:id}) DO UPDATE
+SET ${5:column} = excluded.${5:column}$0;'''
+
+[tx]
+about = "transaction"
+text = '''
+BEGIN;
+
+$0
+
+COMMIT;'''

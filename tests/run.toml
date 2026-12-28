@@ -1,0 +1,135 @@
+[[test]]
+name = "runs the statement at the cursor on the database in .env, with a limit"
+open = "q.sql:4"
+keys = " ar"
+[test.files]
+".env" = "DATABASE_URL=\"postgresql://me@localhost:5433/shop?schema=public&sslmode=disable\"\n"
+"q.sql" = "select 1;\n\nselect *\nfrom users -- all\n;\nselect 3;\n"
+[[test.runs]]
+command = "psql -X -w -v ON_ERROR_STOP=1 -P pager=off -P null=NULL -d postgresql://me@localhost:5433/shop?connect_timeout=10&sslmode=disable -f -"
+out = " id \n----\n  1\n(1 row)\n\n"
+[test.expect]
+message = "1 row (shop on localhost)"
+output = " id \n----\n  1\n(1 row)"
+
+[[test]]
+name = "a password goes through sh and is not in the arguments, and an error has its place"
+open = "q.sql:3"
+keys = " ar]d"
+[test.files]
+".env" = "DB_CONNECTION=pgsql\nDB_HOST=pgsql\nDB_DATABASE=shop\nDB_USERNAME=sail\nDB_PASSWORD=pw # secret\n"
+"q.sql" = "select 1;\n\nselect 1,\n  'é' || foo\nfrom users;\n"
+[[test.runs]]
+command = "sh -c IFS= read -r p; export PGPASSWORD=\"$p\" MYSQL_PWD=\"$p\"; exec \"$@\" venule psql -X -w -v ON_ERROR_STOP=1 -P pager=off -P null=NULL -d postgresql://sail@127.0.0.1/shop?connect_timeout=10 -f -"
+code = 3
+err = "psql:<stdin>:5: ERROR:  column \"foo\" does not exist\nLINE 2:   'é' || foo\n                  ^\n"
+[test.expect]
+cursor = "4:12"
+problems = ["q.sql:4: column \"foo\" does not exist"]
+
+[[test]]
+name = "MySQL's errors count from the statement"
+open = "q.sql:3"
+keys = " ar"
+[test.files]
+".env" = "DATABASE_URL=mysql://root@127.0.0.1/shop\n"
+"q.sql" = "select 'it\\'s; one';\n\nselect 1\n  frm x y;\n"
+[[test.runs]]
+command = "mysql --connect-timeout=10 --default-character-set=utf8mb4 --table -vv -h 127.0.0.1 -u root --database=shop"
+code = 1
+err = "ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'x y\nLIMIT 500' at line 2\n"
+[test.expect]
+problems = ["q.sql:4: Syntax error near 'x y'"]
+
+[[test]]
+name = "an UPDATE without WHERE asks, and Enter is no"
+open = "q.sql"
+keys = " ar<Enter>"
+[test.files]
+".env" = "DATABASE_URL=sqlite:shop.db\n"
+"q.sql" = "update users set name = 'where';\n"
+[test.expect]
+message = "Nothing was run"
+
+[[test]]
+name = "with WHERE it runs at once on this computer"
+open = "q.sql"
+keys = " ar"
+[test.files]
+".env" = "DATABASE_URL=sqlite:///shop.db\n"
+"q.sql" = "update users set name = 'x' where id = 1;\n"
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -box -nullvalue NULL -cmd .changes on file:shop.db?mode=rw"
+out = "changes: 1   total_changes: 1\n"
+[test.expect]
+message = "1 row changed (shop.db)"
+
+[[test]]
+name = "elsewhere every change asks"
+open = "q.sql"
+keys = " ar"
+[test.files]
+".env" = "DATABASE_URL=postgres://me@db.example.com/shop\n"
+"q.sql" = "with x as (delete from users where id = 1 returning *) select * from x;\n"
+[test.expect]
+list = ["No", "Yes, run it"]
+
+[[test]]
+name = "a trigger is one statement"
+open = "q.sql:4"
+keys = " ar"
+[test.files]
+"shop.sqlite" = ""
+"q.sql" = "create trigger tr after insert on users begin\n  select case when 1 then 2 end;\n  delete from logs;\nend;\nselect 1;\n"
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -box -nullvalue NULL -cmd .changes on file:shop.sqlite?mode=rw"
+[test.expect]
+message = "Done (shop.sqlite)"
+
+[[test]]
+name = "without a database it asks for one"
+open = "q.sql"
+keys = " arfile.txt<Enter>"
+files = { "q.sql" = "select 1;\n" }
+[test.expect]
+message = "That is no address of a Postgres, MySQL or SQLite database"
+
+[[test]]
+name = "with several you choose, and the choice stays"
+open = "q.sql"
+config = "[plugins.venule-sql]\ndatabases = [\"postgres://me:pw@localhost/other\"]\n"
+keys = " ac"
+files = { "shop.sqlite" = "", "q.sql" = "select 1;\n" }
+[test.expect]
+list = ["other on localhost", "shop.sqlite", "Another one…"]
+
+[[test]]
+name = "the plan does not run it"
+open = "q.sql"
+keys = " ap"
+files = { "shop.sqlite" = "", "q.sql" = "delete from users;\n" }
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -box -nullvalue NULL -cmd .changes on file:shop.sqlite?mode=rw"
+out = "QUERY PLAN\n`--SCAN users\nchanges: 0   total_changes: 0\n"
+[test.expect]
+output = "QUERY PLAN\n`--SCAN users"
+
+[[test]]
+name = "says how to get a program that is missing"
+open = "q.sql"
+keys = " ar"
+files = { "shop.sqlite" = "", "q.sql" = "select 1;\n" }
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -box -nullvalue NULL -cmd .changes on file:shop.sqlite?mode=rw"
+code = -1
+err = "could not start sqlite3: NotFound"
+[test.expect]
+message = "sqlite3 is missing: brew install sqlite"
+
+[[test]]
+name = "a shell command asks"
+open = "q.sql"
+keys = " ar"
+files = { "shop.sqlite" = "", "q.sql" = ".shell ls\n" }
+[test.expect]
+list = ["No", "Yes, run it"]

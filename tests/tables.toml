@@ -1,0 +1,33 @@
+[[test]]
+name = "describes the table that an alias stands for"
+open = "q.sql:1:9"
+keys = "w ad"
+[test.files]
+"shop.sqlite" = ""
+"q.sql" = "select u.name from users as u;\n"
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -list -noheader file:shop.sqlite?mode=rw"
+out = "CREATE TABLE users (id int);\n"
+[test.expect]
+output = "CREATE TABLE users (id int);"
+
+[[test]]
+name = "lists the tables"
+open = "q.sql"
+keys = " at"
+[test.files]
+"shop.sqlite" = ""
+"q.sql" = ""
+[[test.runs]]
+command = "sqlite3 -init /dev/null -bail -list -noheader file:shop.sqlite?mode=rw"
+out = "logs|view\nusers|table\n"
+[test.expect]
+list = ["logs", "users"]
+
+[[test]]
+name = "a word of the language is no table"
+open = "q.sql"
+keys = " ad"
+files = { "shop.sqlite" = "", "q.sql" = "select 1;\n" }
+[test.expect]
+message = "The cursor is not on a table. Space a t lists them"

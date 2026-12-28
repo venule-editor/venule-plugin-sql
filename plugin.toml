@@ -1,0 +1,110 @@
+name = "venule-sql"
+version = "0.1.0"
+about = "SQL for Venule: colours, and running statements on Postgres, MySQL and SQLite"
+api = 1
+
+# The only programs main.lua may run. `sh` hands a password to psql or mysql out of sight of `ps`.
+programs = ["psql", "mysql", "mariadb", "sqlite3", "sh"]
+
+# A project is the nearest folder with one of these.
+root = [".env", ".git"]
+
+[[language]]
+name = "sql"
+files = ["*.sql", "*.psql", "*.pgsql", "*.mysql"]
+syntax = "syntax/sql.toml"
+ink = "blue"
+comment = "--"
+
+# The first server is used unless config.toml names another one.
+[[server]]
+name = "sqls"
+program = "sqls"
+languages = { sql = "sql" }
+root = [".env", ".git"]
+install = "go install github.com/sqls-server/sqls@latest"
+
+[[server]]
+name = "postgres"
+program = "postgres-language-server"
+args = ["lsp-proxy"]
+languages = { sql = "sql" }
+root = ["postgres-language-server.jsonc", ".git"]
+install = "brew install postgres-language-server"
+
+[[formatter]]
+program = "sqlfluff"
+args = ["format", "--stdin-filename", "{file}", "-"]
+languages = ["sql"]
+config = [".sqlfluff"]
+
+[[formatter]]
+program = "sqruff"
+args = ["fix", "-"]
+languages = ["sql"]
+config = [".sqruff"]
+
+[[formatter]]
+program = "sql-formatter"
+args = ["--config", ".sql-formatter.json"]
+languages = ["sql"]
+config = [".sql-formatter.json"]
+
+[[snippets]]
+file = "snippets/sql.toml"
+languages = ["sql"]
+
+[[command]]
+title = "Run the SQL statement here"
+name = "sql"
+menu = "ar"
+hint = "run statement"
+languages = ["sql"]
+run = "run_here"
+
+[[command]]
+title = "Show the plan of the SQL statement here"
+name = "plan"
+menu = "ap"
+hint = "query plan"
+languages = ["sql"]
+run = "plan_here"
+
+[[command]]
+title = "Describe the table under the cursor"
+name = "describe"
+menu = "ad"
+hint = "describe table"
+languages = ["sql"]
+run = "describe_here"
+
+[[command]]
+title = "Tables of the database"
+name = "tables"
+menu = "at"
+hint = "tables"
+languages = ["sql"]
+run = "tables"
+
+[[command]]
+title = "Choose the database"
+name = "database"
+menu = "ac"
+hint = "choose database"
+languages = ["sql"]
+run = "choose"
+
+[[command]]
+title = "Stop the SQL statement that runs"
+menu = "as"
+hint = "stop statement"
+languages = ["sql"]
+run = "stop"
+
+[[setting]]
+name = "databases"
+default = []
+
+[[setting]]
+name = "rows"
+default = 500

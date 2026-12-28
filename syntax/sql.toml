@@ -1,0 +1,184 @@
+# Colours for SQL, the same for Postgres, MySQL and SQLite. How this file works is described in
+# Venule's docs/plugins.md.
+
+[[context]]
+name = "code"
+any_case = true
+numbers = "peach"
+calls = "blue"
+types = "text"
+marks = "sub"
+rules = [
+  { at = "--", line = true, ink = "dim", face = "italic" },
+  { at = "/*", enter = "comment", ink = "dim", face = "italic" },
+  { at = "#", first = true, line = true, ink = "dim", face = "italic" },
+
+  # The one place where a backslash before a quote protects nothing, in every database.
+  { at = "ESCAPE '\\'", alone = true, ink = "mauve" },
+  { at = "escape '\\'", alone = true, ink = "mauve" },
+  { at = "'", enter = "text", ink = "green" },
+  { at = '"', enter = "name", ink = "teal" },
+  { at = "`", enter = "name in backticks", ink = "teal" },
+
+  # The body of a function in Postgres is code too, so $$ leads nowhere.
+  { at = "$$", ink = "mauve" },
+  { at = "$", word = true, ink = "red" },
+
+  # `::` casts, and a single colon starts a parameter.
+  { at = "::", ink = "sub" },
+  { at = ":=", ink = "sub" },
+  { at = ":", word = true, ink = "red" },
+  { at = "@@", word = true, ink = "red" },
+  { at = "@", word = true, ink = "red" },
+  { at = "?", ink = "red" },
+
+  # Commands of psql and sqlite3.
+  { at = "\\", first = true, word = true, ink = "mauve" },
+  { at = ".", first = true, word = true, ink = "mauve" },
+
+  # Templates of dbt.
+  { at = "{{", enter = "template", ink = "pink" },
+  { at = "{%", enter = "template block", ink = "pink" },
+  { at = "{#", enter = "template comment", ink = "dim", face = "italic" },
+
+  # In capitals these are functions. In small letters a bracket after the name says so.
+  { at = "ABS", alone = true, ink = "blue" },
+  { at = "ANY_VALUE", alone = true, ink = "blue" },
+  { at = "ARRAY_AGG", alone = true, ink = "blue" },
+  { at = "AVG", alone = true, ink = "blue" },
+  { at = "BOOL_AND", alone = true, ink = "blue" },
+  { at = "BOOL_OR", alone = true, ink = "blue" },
+  { at = "CAST", alone = true, ink = "blue" },
+  { at = "CEIL", alone = true, ink = "blue" },
+  { at = "COALESCE", alone = true, ink = "blue" },
+  { at = "CONCAT", alone = true, ink = "blue" },
+  { at = "CONCAT_WS", alone = true, ink = "blue" },
+  { at = "CONVERT", alone = true, ink = "blue" },
+  { at = "COUNT", alone = true, ink = "blue" },
+  { at = "CUME_DIST", alone = true, ink = "blue" },
+  { at = "CURDATE", alone = true, ink = "blue" },
+  { at = "DATE_ADD", alone = true, ink = "blue" },
+  { at = "DATE_FORMAT", alone = true, ink = "blue" },
+  { at = "DATE_SUB", alone = true, ink = "blue" },
+  { at = "DATE_TRUNC", alone = true, ink = "blue" },
+  { at = "DATEDIFF", alone = true, ink = "blue" },
+  { at = "DENSE_RANK", alone = true, ink = "blue" },
+  { at = "EXTRACT", alone = true, ink = "blue" },
+  { at = "FIRST_VALUE", alone = true, ink = "blue" },
+  { at = "FLOOR", alone = true, ink = "blue" },
+  { at = "GEN_RANDOM_UUID", alone = true, ink = "blue" },
+  { at = "GENERATE_SERIES", alone = true, ink = "blue" },
+  { at = "GREATEST", alone = true, ink = "blue" },
+  { at = "GROUP_CONCAT", alone = true, ink = "blue" },
+  { at = "IFNULL", alone = true, ink = "blue" },
+  { at = "IIF", alone = true, ink = "blue" },
+  { at = "INSTR", alone = true, ink = "blue" },
+  { at = "JSON_AGG", alone = true, ink = "blue" },
+  { at = "JSON_BUILD_OBJECT", alone = true, ink = "blue" },
+  { at = "JSON_EXTRACT", alone = true, ink = "blue" },
+  { at = "JSONB_AGG", alone = true, ink = "blue" },
+  { at = "JSONB_BUILD_OBJECT", alone = true, ink = "blue" },
+  { at = "LAG", alone = true, ink = "blue" },
+  { at = "LAST_INSERT_ID", alone = true, ink = "blue" },
+  { at = "LAST_VALUE", alone = true, ink = "blue" },
+  { at = "LEAD", alone = true, ink = "blue" },
+  { at = "LEAST", alone = true, ink = "blue" },
+  { at = "LENGTH", alone = true, ink = "blue" },
+  { at = "LOWER", alone = true, ink = "blue" },
+  { at = "LPAD", alone = true, ink = "blue" },
+  { at = "LTRIM", alone = true, ink = "blue" },
+  { at = "MAX", alone = true, ink = "blue" },
+  { at = "MD5", alone = true, ink = "blue" },
+  { at = "MIN", alone = true, ink = "blue" },
+  { at = "MOD", alone = true, ink = "blue" },
+  { at = "NEXTVAL", alone = true, ink = "blue" },
+  { at = "NOW", alone = true, ink = "blue" },
+  { at = "NTILE", alone = true, ink = "blue" },
+  { at = "NULLIF", alone = true, ink = "blue" },
+  { at = "PERCENT_RANK", alone = true, ink = "blue" },
+  { at = "POSITION", alone = true, ink = "blue" },
+  { at = "POWER", alone = true, ink = "blue" },
+  { at = "RANDOM", alone = true, ink = "blue" },
+  { at = "RANK", alone = true, ink = "blue" },
+  { at = "REGEXP_REPLACE", alone = true, ink = "blue" },
+  { at = "ROUND", alone = true, ink = "blue" },
+  { at = "ROW_NUMBER", alone = true, ink = "blue" },
+  { at = "RPAD", alone = true, ink = "blue" },
+  { at = "RTRIM", alone = true, ink = "blue" },
+  { at = "SPLIT_PART", alone = true, ink = "blue" },
+  { at = "SQRT", alone = true, ink = "blue" },
+  { at = "STRFTIME", alone = true, ink = "blue" },
+  { at = "STRING_AGG", alone = true, ink = "blue" },
+  { at = "SUBSTR", alone = true, ink = "blue" },
+  { at = "SUBSTRING", alone = true, ink = "blue" },
+  { at = "SUM", alone = true, ink = "blue" },
+  { at = "TO_CHAR", alone = true, ink = "blue" },
+  { at = "TO_DATE", alone = true, ink = "blue" },
+  { at = "TO_TIMESTAMP", alone = true, ink = "blue" },
+  { at = "TRIM", alone = true, ink = "blue" },
+  { at = "UNNEST", alone = true, ink = "blue" },
+  { at = "UPPER", alone = true, ink = "blue" },
+  { at = "UUID", alone = true, ink = "blue" },
+]
+
+[context.words]
+mauve = """
+add after all alter always analyze and any as asc authorization auto_increment autoincrement before begin between both by
+cascade case check cluster collate column comment commit concurrently conflict constraint create cross cube current
+cursor cycle database declare default deferrable deferred definer delete desc describe distinct do drop each else elseif elsif end
+engine except exclude execute exists exit explain extension fetch filter first following for foreign from full function
+generated grant group grouping having if ignore ilike immutable in index inherits initially inner inout insert instead
+intersect into is isnull join key language last lateral leading left like limit local lock loop materialized merge
+minus natural new no not nothing notnull nulls of off offset old on only or order out outer over overriding owner partition
+perform pragma preceding prepare primary privileges procedure raise range recursive references refresh reindex release rename
+replace restrict return returning returns revoke right role rollback rollup row rows savepoint schema security select
+sequence set setof show similar stable start strict table tablespace tablesample temp temporary then to trailing transaction trigger
+truncate unbounded union unique unlock unlogged update use using vacuum values verbose view virtual volatile when where while
+window with within without zerofill
+"""
+yellow = """
+bigint bigserial binary bit blob bool boolean bytea char character cidr citext date datetime datetime2 decimal double enum float
+float4 float8 geography geometry inet int int2 int4 int8 integer interval json jsonb longblob longtext mediumint mediumtext
+money nchar number numeric nvarchar nvarchar2 precision real serial smallint smallserial text time timestamp timestamptz timetz
+tinyint tinytext tsquery tsvector uniqueidentifier unsigned uuid varbinary varchar varchar2 varying vector xml year
+"""
+peach = "true false null unknown current_date current_time current_timestamp current_user session_user localtime localtimestamp sysdate"
+
+[[context]]
+name = "comment"
+ink = "dim"
+face = "italic"
+end = "*/"
+
+# Two quotes in a row are an end and a new start, which looks the same.
+[[context]]
+name = "text"
+ink = "green"
+end = "'"
+escape = '\'
+
+[[context]]
+name = "name"
+ink = "teal"
+end = '"'
+
+[[context]]
+name = "name in backticks"
+ink = "teal"
+end = "`"
+
+[[context]]
+name = "template"
+ink = "pink"
+end = "}}"
+
+[[context]]
+name = "template block"
+ink = "pink"
+end = "%}"
+
+[[context]]
+name = "template comment"
+ink = "dim"
+face = "italic"
+end = "#}"

@@ -1,0 +1,15 @@
+[[test]]
+name = "a join names its table twice"
+open = "q.sql"
+keys = "ijoin<Tab>users<Tab><Tab>1<Esc>"
+files = { "q.sql" = "" }
+[test.expect]
+text = "JOIN users ON users.id = 1\n"
+
+[[test]]
+name = "comments"
+open = "q.sql"
+keys = "gcc"
+files = { "q.sql" = "select 1;\n" }
+[test.expect]
+text = "-- select 1;\n"
